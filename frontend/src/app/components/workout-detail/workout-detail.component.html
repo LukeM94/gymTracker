@@ -1,0 +1,201 @@
+<div class="workout-detail">
+  <div class="header">
+    <h2>{{ workout.name }}</h2>
+    <button class="btn-primary" (click)="showNewExerciseForm = !showNewExerciseForm">
+      {{ showNewExerciseForm ? 'Cancel' : '+ Add Exercise' }}
+    </button>
+  </div>
+
+  <!-- Add Exercise Form -->
+  <div *ngIf="showNewExerciseForm" class="new-exercise-form">
+    <input 
+      type="text" 
+      [(ngModel)]="newExerciseName" 
+      placeholder="Exercise name (e.g., Leg Press)"
+      (keyup.enter)="addExercise()"
+    >
+    <input 
+      type="text" 
+      [(ngModel)]="newExerciseNotes" 
+      placeholder="Notes (optional)"
+      (keyup.enter)="addExercise()"
+    >
+    <button class="btn-primary" (click)="addExercise()">Add</button>
+  </div>
+
+  <!-- Exercise Template List -->
+  <div class="exercise-list" *ngIf="workout.exercises.length > 0">
+    <h3>Exercises in this workout:</h3>
+    <div class="exercise-items">
+      <div *ngFor="let exercise of workout.exercises; let i = index" class="exercise-item">
+        <div class="exercise-info">
+          <strong>{{ exercise.name }}</strong>
+          <span *ngIf="exercise.notes" class="exercise-notes">{{ exercise.notes }}</span>
+        </div>
+        <button class="btn-delete-small" (click)="deleteExercise(i, exercise)">🗑️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Charts -->
+  <div class="progress-section" *ngIf="workout.sessions && workout.sessions.length > 0">
+    <div class="progress-header">
+      <h3>Progress</h3>
+      <span class="progress-subtitle">Best weight per exercise over time</span>
+    </div>
+
+    <div class="progress-grid">
+      <div *ngFor="let exercise of workout.exercises" class="progress-card">
+        <ng-container *ngIf="getExerciseStats(exercise.name) as stats">
+          <div class="progress-card-header">
+            <div class="progress-title">{{ exercise.name }}</div>
+            <div class="progress-meta" *ngIf="stats.latest !== null; else noData">
+              <span class="progress-value">{{ stats.latest }}kg</span>
+              <span
+                *ngIf="stats.trend !== null"
+                class="progress-trend"
+                [class.positive]="stats.trend > 0"
+                [class.negative]="stats.trend < 0"
+              >
+                {{ stats.trend > 0 ? '+' : ''}}{{ stats.trend }}kg since last
+              </span>
+            </div>
+            <ng-template #noData>
+              <div class="progress-meta"><span class="progress-empty">No logged sets yet</span></div>
+            </ng-template>
+          </div>
+
+          <div *ngIf="stats.points.length > 0" class="sparkline-wrapper">
+            <svg class="sparkline" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <polyline
+                [attr.points]="getSparklinePointsFromStats(stats)"
+                class="sparkline-path"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              ></polyline>
+              <circle
+                class="sparkline-dot"
+                [attr.cx]="stats.points.length === 1 ? 50 : 100"
+                [attr.cy]="getLastPointY(stats)"
+                r="2.6"
+              ></circle>
+            </svg>
+            <div class="sparkline-labels">
+              <span>{{ stats.points[0].date }}</span>
+              <span *ngIf="stats.points.length > 1">{{ stats.points[stats.points.length - 1].date }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="stats.points.length === 0" class="sparkline-empty">
+            Log a session with {{ exercise.name }} to see progress.
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Session Button -->
+  <div class="log-session-section" *ngIf="workout.exercises.length > 0 && !showLogSessionForm">
+    <input 
+      type="text" 
+      [(ngModel)]="selectedDate" 
+      placeholder="DD/MM/YY"
+      pattern="\d{2}/\d{2}/\d{2}"
+      class="date-input"
+    >
+    <button class="btn-primary btn-large" (click)="startNewSession()">
+      📝 Log Workout Session
+    </button>
+  </div>
+
+  <!-- Log Session Form -->
+  <div *ngIf="showLogSessionForm && currentSession" class="session-form">
+    <div class="session-header">
+      <div class="session-header-top">
+        <h3>Logging session for {{ currentSession.date }}</h3>
+        <div class="session-actions">
+          <button class="btn-secondary" (click)="cancelSession()">Cancel</button>
+          <button class="btn-primary" (click)="saveSession()">Save Session</button>
+        </div>
+      </div>
+      
+      <!-- Rest Timer in Header -->
+      <div class="rest-timer-header" [class.resting]="isResting">
+        <div *ngIf="isResting" class="timer-active-compact">
+          <span class="timer-icon-small">⏱️</span>
+          <span class="timer-display-compact">{{ formatRestTime() }}</span>
+          <button class="btn-timer-skip" (click)="stopRestTimer()">Skip</button>
+        </div>
+        <div *ngIf="!isResting" class="timer-presets-compact">
+          <span class="timer-label-compact">Rest:</span>
+          <button class="btn-timer-preset-small" (click)="startRestTimer(60)">1m</button>
+          <button class="btn-timer-preset-small" (click)="startRestTimer(90)">1.5m</button>
+          <button class="btn-timer-preset-small" (click)="startRestTimer(120)">2m</button>
+          <button class="btn-timer-preset-small" (click)="startRestTimer(180)">3m</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-exercises">
+      <div *ngFor="let exerciseLog of currentSession.exercises" class="session-exercise">
+        <h4>{{ exerciseLog.exerciseName }}</h4>
+        
+        <div class="sets-container">
+          <div *ngFor="let set of exerciseLog.sets; let i = index" class="set-row">
+            <span class="set-label">Set {{ i + 1 }}:</span>
+            <input 
+              type="number" 
+              [(ngModel)]="set.reps" 
+              placeholder="Reps"
+              min="1"
+              class="reps-input"
+            >
+            <span class="x-label">×</span>
+            <input 
+              type="number" 
+              [(ngModel)]="set.weight" 
+              placeholder="Weight (kg)"
+              min="0"
+              step="0.5"
+              class="weight-input"
+            >
+            <span class="kg-label">kg</span>
+            <button class="btn-delete-small" (click)="removeSet(exerciseLog, i)">🗑️</button>
+          </div>
+          
+          <button class="btn-secondary btn-small" (click)="addSet(exerciseLog)">
+            + Add Set
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session History -->
+  <div class="session-history" *ngIf="workout.sessions && workout.sessions.length > 0">
+    <h3>Session History</h3>
+    
+    <div *ngFor="let session of workout.sessions" class="session-card">
+      <div class="session-card-header">
+        <h4>{{ session.date }}</h4>
+        <button class="btn-delete-small" (click)="deleteSession(session)">🗑️</button>
+      </div>
+      
+      <div class="session-card-content">
+        <div *ngFor="let exerciseLog of session.exercises" class="session-exercise-log">
+          <strong>{{ exerciseLog.exerciseName }}</strong>
+          <div class="sets-display">
+            <span *ngFor="let set of exerciseLog.sets; let i = index" class="set-badge">
+              {{ set.reps }} × {{ set.weight }}kg
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!workout.sessions || workout.sessions.length === 0" class="empty-state">
+    <p>No sessions logged yet. Click "Log Workout Session" to track your first workout!</p>
+  </div>
+</div>

@@ -1,0 +1,175 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #00C853;
+  --primary-dark: #00A344;
+  --primary-light: #B9F6CA;
+  --primary-50: rgba(0, 200, 83, 0.05);
+  --primary-100: rgba(0, 200, 83, 0.1);
+  --accent: #00BCD4;
+  --accent-dark: #0097A7;
+  --danger: #FF5252;
+  --danger-light: rgba(255, 82, 82, 0.1);
+  --warning: #FFB74D;
+  --success: #4CAF50;
+  --text: #1A1A2E;
+  --text-secondary: #4A4A68;
+  --text-muted: #8E8EA9;
+  --bg: #F8FAFB;
+  --bg-secondary: #EDF2F7;
+  --card: #FFFFFF;
+  --border: #E2E8F0;
+  --border-light: #EDF2F7;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --shadow-primary: 0 4px 16px rgba(0, 200, 83, 0.25);
+  --shadow-primary-lg: 0 8px 32px rgba(0, 200, 83, 0.3);
+  --gradient-primary: linear-gradient(135deg, #00C853 0%, #00BCD4 100%);
+  --gradient-primary-hover: linear-gradient(135deg, #00A344 0%, #0097A7 100%);
+  --gradient-card: linear-gradient(180deg, #FFFFFF 0%, #FAFCFB 100%);
+  --gradient-surface: linear-gradient(145deg, #FFFFFF 0%, #F8FAFB 100%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Desktop: gradient background */
+@media (min-width: 768px) {
+  body {
+    background: linear-gradient(135deg, #E8F5E9 0%, #E0F7FA 50%, #F1F8E9 100%);
+    background-attachment: fixed;
+    padding: 24px;
+  }
+}
+
+/* Selection styling */
+::selection {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 100px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Base button styles */
+button {
+  cursor: pointer;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all var(--transition-normal);
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Base input styles */
+input, select {
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  background: var(--card);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+input:hover {
+  border-color: var(--primary-light);
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-100);
+}
+
+/* Number input arrows hide */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Focus visible for accessibility */
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

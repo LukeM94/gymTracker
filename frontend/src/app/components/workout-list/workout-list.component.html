@@ -1,0 +1,49 @@
+<div class="workout-list-container">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Workouts</h2>
+      <button class="btn-primary" (click)="showNewWorkoutForm = !showNewWorkoutForm">
+        {{ showNewWorkoutForm ? 'Cancel' : '+ New Workout' }}
+      </button>
+    </div>
+
+    <div *ngIf="showNewWorkoutForm" class="new-workout-form">
+      <input 
+        type="text" 
+        [(ngModel)]="newWorkoutName" 
+        placeholder="Workout name (e.g., Leg Day)"
+        (keyup.enter)="createWorkout()"
+      >
+      <button class="btn-primary" (click)="createWorkout()">Create</button>
+    </div>
+
+    <div class="workout-items">
+      <div 
+        *ngFor="let workout of workouts" 
+        class="workout-item"
+        [class.active]="selectedWorkout?._id === workout._id"
+        (click)="selectWorkout(workout)"
+      >
+        <span class="workout-name">{{ workout.name }}</span>
+        <button class="btn-delete" (click)="deleteWorkout(workout, $event)">🗑️</button>
+      </div>
+      
+      <div *ngIf="workouts.length === 0" class="empty-state">
+        No workouts yet. Create one to get started!
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <app-workout-detail 
+      *ngIf="selectedWorkout" 
+      [workout]="selectedWorkout"
+      (workoutUpdated)="onWorkoutUpdated($event)"
+    ></app-workout-detail>
+    
+    <div *ngIf="!selectedWorkout" class="empty-detail">
+      <h2>Select a workout to view details</h2>
+      <p>or create a new workout to get started</p>
+    </div>
+  </div>
+</div>
